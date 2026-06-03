@@ -1,0 +1,623 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# PyPSA-GB Scenario Definitions
+# ══════════════════════════════════════════════════════════════════════════════
+# Each scenario inherits from defaults.yaml - only specify what's DIFFERENT.
+#
+# USAGE:
+#   1. Copy a template from the bottom of this file
+#   2. Modify only the values you need to change
+#   3. Add scenario ID to run_scenarios in config.yaml
+#   4. Validate: python scripts/validate_scenarios.py
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ╔════════════════════════════════════════════════════════════════════════════╗
+# ║ HISTORICAL SCENARIOS (modelled_year ≤ 2024)                                ║
+# ║ Uses: DUKES (thermal) + REPD (renewables) + ESPENI (demand)                ║
+# ║                                                                            ║
+# ║ ✅ SUPPORTED YEARS: 2010-2024 (all DUKES years now supported)              ║
+# ║    Weather cutouts available: 2010, 2013, 2015, 2017, 2019, 2020           ║
+# ║    Years without cutouts need cutout generation via Snakefile_cutouts     ║
+# ╚════════════════════════════════════════════════════════════════════════════╝
+
+Historical_2020_reduced:
+  description: "2020 Historical - Reduced Network (32 buses)"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-07 23:00"
+
+# ╔════════════════════════════════════════════════════════════════════════════╗
+# ║ FUTURE SCENARIOS (modelled_year > 2024)                                    ║
+# ║ Uses: FES (Future Energy Scenarios) projections                            ║
+# ║ FES_year + FES_scenario are REQUIRED for future scenarios                  ║
+# ╚════════════════════════════════════════════════════════════════════════════╝
+
+HT35:
+  description: "FES 2024 Holistic Transition 2035 - Full ETYS"
+  modelled_year: 2035
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2020           # Weather proxy year
+  demand_year: 2020               # Demand baseline (scaled to 2035)
+  network_model: "ETYS"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-07 23:00"
+
+# ╔════════════════════════════════════════════════════════════════════════════╗
+# ║ TEST SCENARIOS (for CI/CD and quick validation)                            ║
+# ╚════════════════════════════════════════════════════════════════════════════╝
+
+Test_Historical_2015:
+  description: "Minimal historical test (2015)"
+  modelled_year: 2015
+  renewables_year: 2015
+  demand_year: 2015
+  network_model: "Reduced"
+
+Test_Future_2030:
+  description: "Minimal future test (2030)"
+  modelled_year: 2030
+  FES_year: 2024
+  FES_scenario: "Leading the Way"
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Reduced"
+
+Test_Clustered_GSP:
+  description: "Test GSP clustering"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "ETYS"
+  clustering: gsp_spatial
+
+# ============================================
+# ESSENTIAL TEST SCENARIOS (run_tests.py)
+# ============================================
+
+# Fast smoke tests (6-hour) - test all network models
+Test_Historical_2020_Reduced:
+  description: "Historical 2020 - Reduced network smoke test"
+  modelled_year: 2020
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2020-01-01 00:00"
+    end: "2020-01-01 05:00"
+
+Test_Future_HT_2035_Reduced:
+  description: "HT 2035 - Reduced network smoke test"
+  modelled_year: 2035
+  renewables_year: 2019
+  demand_year: 2019
+  network_model: "Reduced"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-01 05:00"
+
+Test_Future_HT_2035_Zonal:
+  description: "HT 2035 - Zonal network smoke test"
+  modelled_year: 2035
+  renewables_year: 2019
+  demand_year: 2019
+  network_model: "Zonal"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-01 05:00"
+
+Test_Future_HT_2035_ETYS:
+  description: "HT 2035 - ETYS network smoke test"
+  modelled_year: 2035
+  renewables_year: 2019
+  demand_year: 2019
+  network_model: "ETYS"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-01 05:00"
+
+Test_Future_HE_2035_Reduced:
+  description: "Hydrogen Evolution 2035 - Reduced network smoke test"
+  modelled_year: 2035
+  renewables_year: 2019
+  demand_year: 2019
+  network_model: "Reduced"
+  FES_year: 2024
+  FES_scenario: "Hydrogen Evolution"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-01 05:00"
+
+# Realistic baseline (1-week)
+Test_HT_2035_1Week:
+  description: "HT 2035 baseline (1-week realistic test)"
+  modelled_year: 2035
+  renewables_year: 2019
+  demand_year: 2019
+  network_model: "Reduced"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-07 23:00"
+
+# Weather year validation (HIGH PRIORITY)
+Test_Weather_2010:
+  description: "2035 with 2010 weather (low wind year)"
+  modelled_year: 2035
+  renewables_year: 2010
+  demand_year: 2010
+  network_model: "Reduced"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-07 23:00"
+
+Test_Weather_2015:
+  description: "2035 with 2015 weather (average year)"
+  modelled_year: 2035
+  renewables_year: 2015
+  demand_year: 2015
+  network_model: "Reduced"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-07 23:00"
+
+Test_Weather_2020:
+  description: "2035 with 2020 weather (high wind year)"
+  modelled_year: 2035
+  renewables_year: 2020
+  demand_year: 2020
+  network_model: "Reduced"
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  solve_period:
+    enabled: true
+    start: "2035-01-01 00:00"
+    end: "2035-01-07 23:00"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# TEMPLATES (copy and modify for new scenarios)
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# HISTORICAL TEMPLATE:
+# --------------------
+# My_Historical_YYYY:
+#   description: "Historical Year YYYY"
+#   modelled_year: YYYY            # Must be ≤ 2024
+#   renewables_year: YYYY          # Match modelled_year for actual weather
+#   demand_year: YYYY              # Match modelled_year for actual demand
+#   network_model: "ETYS"          # Or "Reduced", "Zonal"
+#   # clustering: gsp_spatial      # Optional: add clustering
+#
+# FUTURE TEMPLATE:
+# ----------------
+# My_Future_YYYY:
+#   description: "FES XXXX Scenario Name YYYY"
+#   modelled_year: YYYY            # Must be > 2024
+#   FES_year: XXXX                 # 2021, 2022, 2023, 2024, or 2025 (REQUIRED)
+#   FES_scenario: "Scenario Name"  # See FES options below (REQUIRED)
+#   renewables_year: 2020          # Historical weather for renewable profiles
+#   demand_year: 2020              # Year for ESPENI profile shape (if using ESPENI)
+#   network_model: "ETYS"          # Or "Reduced", "Zonal"
+#   # demand_timeseries: "ESPENI"  # Optional: "ESPENI" (default), "eload", "desstinee"
+#   # profile_year: 2050           # Optional: for eload/desstinee, 2010 or 2050 (auto-selected if omitted)
+#
+# DEMAND DATA SOURCES FOR FUTURE SCENARIOS:
+# -----------------------------------------
+# - Annual demand: From FES projections (FES_year + FES_scenario)
+# - Spatial distribution: From FES GSP-level breakdown
+# - Temporal profile (demand_timeseries option):
+#     "ESPENI"    - Historical half-hourly GB demand (uses demand_year)
+#     "eload"     - eLOAD model hourly profile (2010 or 2050 via profile_year)
+#     "desstinee" - DESSTINEE model hourly profile (2010 or 2050 via profile_year)
+#   
+#   For eload/desstinee: profile_year auto-selects based on modelled_year:
+#     - modelled_year >= 2040: uses 2050 profile (includes EV/HP electrification)
+#     - modelled_year < 2040:  uses 2010 profile (baseline demand shape)
+#     - Can explicitly set profile_year: 2010 or 2050 to override auto-selection
+#   
+#   All profiles are scaled to match FES annual demand projections.
+
+
+#### AIGZ SCENARIOS ####
+
+AIGZ_baseline_2030_full_year_falling_behind:
+  description: "2030 AIGZ baseline scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Falling Behind"
+  renewables_year: 2010
+  demand_year: 2024
+  network_model: "Reduced"
+  demand_timeseries: "espeni"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      enabled: False
+
+
+AIGZ_baseline_2030_full_year_holistic_transition:
+  description: "2030 AIGZ baseline scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  demand_timeseries: "espeni"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      enabled: False
+
+
+AIGZ_high_growth_2030_full_year_holistic_transition:
+  description: "2030 AIGZ high growth scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth
+
+
+
+AIGZ_high_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained:
+  description: "2030 AIGZ high growth scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Falling Behind"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth
+
+
+AIGZ_high_growth_flex_2030_full_year_holistic_transition_whole_period_net_demand:
+  description: "2030 AIGZ high growth scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth_flex
+
+
+AIGZ_high_growth_onsite_gen_2030_full_year_holistic_transition:
+  description: "2030 AIGZ high growth_ scenario with onsite generation"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth
+      battery_max_hours: 3
+      battery_charge_from_onsite_sources_only: true
+      bus_overrides:
+        Melksham:
+          solar_p_nom_mw: 454 # 
+          battery_p_nom_mw: 200 #  
+        Strathaven:
+          solar_p_nom_mw: 454
+          battery_p_nom_mw: 200
+        Daines:
+          solar_p_nom_mw: 530
+          battery_p_nom_mw: 233
+        Thornton/Drax/Eggborough:
+          solar_p_nom_mw: 454
+          battery_p_nom_mw: 200
+        Stella West:  
+          solar_p_nom_mw: 530
+          battery_p_nom_mw: 233
+        Sundon/East Claydon:
+          solar_p_nom_mw: 606
+          battery_p_nom_mw: 266
+        London:
+          solar_p_nom_mw: 757  
+          battery_p_nom_mw: 333 # batteries need less space.
+
+AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition:
+  description: "2030 AIGZ high growth scenario with distributed generation"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth
+      battery_max_hours: 3
+      # 50% with solar, 80% with batteries
+      bus_overrides:
+        Melksham:
+          parent_bus_solar_p_nom_mw: 500 #3080 
+          parent_bus_battery_p_nom_mw: 230 #4250 #  
+        Strathaven:
+          parent_bus_solar_p_nom_mw: 57 #350
+          parent_bus_battery_p_nom_mw: 26 #490
+        Daines:
+          parent_bus_solar_p_nom_mw: 409 #2500
+          parent_bus_battery_p_nom_mw: 189 #3500
+        Thornton/Drax/Eggborough:
+          parent_bus_solar_p_nom_mw: 297 #1800
+          parent_bus_battery_p_nom_mw: 137 #2530
+        Stella West:
+          parent_bus_solar_p_nom_mw: 370 #2250
+          parent_bus_battery_p_nom_mw: 170 #3150
+        Sundon/East Claydon:
+          parent_bus_solar_p_nom_mw: 370 #2250
+          parent_bus_battery_p_nom_mw: 170 #3150
+        London:
+          parent_bus_solar_p_nom_mw: 772 #4700 
+          parent_bus_battery_p_nom_mw: 356 #6560 
+
+
+AIGZ_high_growth_onsite_gen_2030_full_year_holistic_transition_flex_net_demand:
+  description: "2030 AIGZ high growth_ scenario with onsite generation"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth_flex
+      battery_max_hours: 3
+      battery_charge_from_onsite_sources_only: true
+      bus_overrides:
+        Melksham:
+          solar_p_nom_mw: 454 # 
+          battery_p_nom_mw: 200 #  
+        Strathaven:
+          solar_p_nom_mw: 454
+          battery_p_nom_mw: 200
+        Daines:
+          solar_p_nom_mw: 530
+          battery_p_nom_mw: 233
+        Thornton/Drax/Eggborough:
+          solar_p_nom_mw: 454
+          battery_p_nom_mw: 200
+        Stella West:  
+          solar_p_nom_mw: 530
+          battery_p_nom_mw: 233
+        Sundon/East Claydon:
+          solar_p_nom_mw: 606
+          battery_p_nom_mw: 266
+        London:
+          solar_p_nom_mw: 757  
+          battery_p_nom_mw: 333 # batteries need less space.
+
+AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition_flex_net_demand:
+  description: "2030 AIGZ high growth scenario with distributed generation"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_high_growth_flex
+      battery_max_hours: 3
+      # 50% with solar, 80% with batteries
+      bus_overrides:
+        Melksham:
+          parent_bus_solar_p_nom_mw: 500 #3080 
+          parent_bus_battery_p_nom_mw: 230 #4250 #  
+        Strathaven:
+          parent_bus_solar_p_nom_mw: 57 #350
+          parent_bus_battery_p_nom_mw: 26 #490
+        Daines:
+          parent_bus_solar_p_nom_mw: 409 #2500
+          parent_bus_battery_p_nom_mw: 189 #3500
+        Thornton/Drax/Eggborough:
+          parent_bus_solar_p_nom_mw: 297 #1800
+          parent_bus_battery_p_nom_mw: 137 #2530
+        Stella West:
+          parent_bus_solar_p_nom_mw: 370 #2250
+          parent_bus_battery_p_nom_mw: 170 #3150
+        Sundon/East Claydon:
+          parent_bus_solar_p_nom_mw: 370 #2250
+          parent_bus_battery_p_nom_mw: 170 #3150
+        London:
+          parent_bus_solar_p_nom_mw: 772 #4700 
+          parent_bus_battery_p_nom_mw: 356 #6560 
+
+
+#### LOW GROWTH SCENARIOS ####
+
+AIGZ_low_growth_2030_full_year_holistic_transition:
+  description: "2030 AIGZ low growth scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_low_growth
+
+AIGZ_low_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained:
+  description: "2030 AIGZ low growth scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Falling Behind"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_low_growth
+
+
+
+### Very High Growth Scenarios ####
+
+AIGZ_very_high_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained:
+  description: "2030 AIGZ high growth scenario"
+  modelled_year: 2030
+  FES_year: 2025
+  FES_scenario: "Falling Behind"
+  renewables_year: 2024
+  demand_year: 2024
+  network_model: "Reduced"
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-12-31 23:00"
+  optimization:
+    aggregate_storage_units:
+      enabled: true
+    grid_side_gas_generation_limit:
+      enabled: true
+      annual_demand_share_limit: 0.05
+  network_modifications:
+    dc_load_buses:
+      preset: aigz_very_high_growth

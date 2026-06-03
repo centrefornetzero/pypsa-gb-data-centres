@@ -1,0 +1,30 @@
+fuel,marginal_costs,efficiency,min_up_time,min_down_time,ramp_limit_up,ramp_limit_down,p_min_pu,up_time_before,start_up_cost,committable,p_max_pu
+Coal,,0.38,394.0,276,3.965,3.965,35.7,0,38,True,100
+Oil,,0.35,225.0,195,10.2,10.6,33.3,0,16,True,100
+CCGT,,0.55,247.5,150,5.78,5.78,40.0,0,64,True,100
+OCGT,,0.4,106.9,63,14.37,14.37,28.9,0,20,True,100
+Sour gas,0.0,0.4,106.9,63,14.37,14.37,28.9,0,20,True,100
+Nuclear,5.0,0.33,600.0,600,0.05,0.05,45.0,0,30,True,100
+Biomass (dedicated),44.0,0.3,394.0,276,3.965,3.965,35.7,0,38,True,100
+Biomass (co-firing),44.0,0.3,394.0,276,3.965,3.965,35.7,0,38,True,100
+Large Hydro,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+Small Hydro,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+Wind Offshore,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+Wind Onshore,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+Solar Photovoltaics,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+Waste (anaerobic digestion),0.0,0.35,0.0,0,999.0,999.0,35.7.0,0,0,False,100
+Anaerobic Digestion,0.0,0.35,0.0,0,999.0,999.0,35.7,0,0,False,100
+EfW Incineration,0.0,0.25,0.0,0,999.0,999.0,35.7,0,0,False,36
+Landfill Gas,0.0,0.32,0.0,0,999.0,999.0,35.7,0,0,False,100
+Sewage Sludge Digestion,0.0,0.33,0.0,0,999.0,999.0,35.7,0,0,False,100
+Shoreline Wave,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+Tidal Barrage and Tidal Stream,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100
+CCS Gas,100.0,0.5,394.0,276,3.965,3.965,35.7,0,38,True,100
+CCS Biomass,120.0,0.35,394.0,276,3.965,3.965,35.7,0,38,True,100
+Hydrogen,80.0,0.5,106.9,63,14.37,14.37,28.9,0,20,True,100
+Fuel Cell,60.0,0.55,60.0,30,20.0,20.0,20.0,0,10,True,100
+CHP,50.0,0.5,200.0,150,5.78,5.78,40.0,0,30,True,100
+Micro CHP,40.0,0.35,60.0,30,20.0,20.0,20.0,0,5,False,100
+Gas Engine,60.0,0.45,60.0,30,20.0,20.0,20.0,0,10,True,100
+Geothermal,0.0,0.9,0.0,0,999.0,999.0,0.0,0,0,False,90
+Marine,0.0,1.0,0.0,0,999.0,999.0,0.0,0,0,False,100

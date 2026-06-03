@@ -1,0 +1,346 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# PyPSA-GB Default Configuration
+# ══════════════════════════════════════════════════════════════════════════════
+# This file defines DEFAULT values inherited by all scenarios.
+# Scenarios in scenarios.yaml only need to specify values that DIFFER from these.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ──────────────────────────────────────────────────────────────────────────────
+# TIME & RESOLUTION
+# ──────────────────────────────────────────────────────────────────────────────
+timestep_minutes: 60              # 60 = hourly, 30 = half-hourly
+voll: 6000.0                      # Value of Lost Load (£/MWh)
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DATA SOURCES
+# ──────────────────────────────────────────────────────────────────────────────
+# Temporal profile source for demand (annual totals always from FES for future scenarios)
+# Options:
+#   "ESPENI"    - Historical half-hourly GB demand (recommended, uses demand_year)
+#   "eload"     - eLOAD model hourly profile (2010 or 2050 via profile_year)
+#   "desstinee" - DESSTINEE model hourly profile (2010 or 2050 via profile_year)
+#   "custom_csv" - User-provided CSV profile (MW) via demand_profile_csv
+# 
+# For eload/desstinee, profile_year auto-selects (2050 if modelled_year >= 2040, else 2010)
+demand_timeseries: "ESPENI"
+
+# Optional: custom demand profile inputs (used when demand_timeseries: "custom_csv")
+# demand_profile_csv: "data/demand/my_custom_profile.csv"
+# demand_profile_datetime_column: "datetime"
+# demand_profile_value_column: "demand_mw"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# SOLVER CONFIGURATION
+# ──────────────────────────────────────────────────────────────────────────────
+solver:
+  name: "highs"                  # Options: gurobi, highs, glpk, cplex
+  threads: 4
+  method: 2                       # 0=primal, 1=dual, 2=barrier
+  crossover: 0                    # 0=disabled (faster), -1=auto (enables crossover)
+  BarHomogeneous: 1               # 1=enable homogeneous barrier (handles numerical issues)
+  BarConvTol: 1.e-5
+  FeasibilityTol: 1.e-5           # Relaxed from 1.e-6 for numerical stability
+  OptimalityTol: 1.e-5            # Relaxed from 1.e-6 for numerical stability
+  NumericFocus: 2                 # 0-3, higher = more careful numerics (2=moderate)
+  ScaleFlag: 2                    # 0-3, automatic scaling (2=aggressive)
+  DualReductions: 0               # 0=disable (clearer error messages)
+
+# ──────────────────────────────────────────────────────────────────────────────
+# OPTIMIZATION MODE
+# ──────────────────────────────────────────────────────────────────────────────
+# LP (Linear Programming):    Fast (~minutes), no unit commitment
+# MILP (Mixed-Integer LP):    Slow (~hours), full unit commitment constraints
+solve_mode: "LP"                # Options: "LP" or "MILP"
+
+optimization:
+  remove_must_run: false
+  aggregate_storage_units:
+    enabled: false               # Merge exact-match storage units after pre-solve modifications
+    include_committable: false
+    tolerance: 1.0e-9
+    exclude_name_prefixes: ["DC_parent_battery_"]
+  grid_side_gas_generation_limit:
+    enabled: True
+    annual_demand_share_limit: 0.05
+    carriers: ["CCGT", "OCGT", "gas", "gas_engine", "CHP"]
+    exclude_bus_prefixes: ["DC_"]
+
+# ──────────────────────────────────────────────────────────────────────────────
+# CLUSTERING (disabled by default)
+# ──────────────────────────────────────────────────────────────────────────────
+clustering:
+  enabled: false
+  aggregate_components:
+    enabled: false
+    include_storage_units: false      # Aggregate storage units when possible
+    include_loads: false               # Aggregate loads per bus after clustering
+    include_stores: false           # Aggregate Store components (rarely used)
+
+# ──────────────────────────────────────────────────────────────────────────────
+# SOLVE PERIOD (full year by default)
+# ──────────────────────────────────────────────────────────────────────────────
+solve_period:
+  enabled: false                  # Set true to solve subset of year
+
+# ──────────────────────────────────────────────────────────────────────────────
+# PRE-SOLVE NETWORK MODIFICATIONS
+# ──────────────────────────────────────────────────────────────────────────────
+network_modifications:
+  dc_load_buses:
+    enabled: false
+    parent_buses: []              # Optional if bus_overrides keys define the buses, e.g. ["Deeside", "Neilston"]
+    inflexible_demand_mw: 0.0     # Minimum DC load floor at each DC_* bus
+    flexible_demand_mw: 0.0       # Flexible headroom above the inflexible floor; nameplate is inflexible + flexible
+    solar_p_nom_mw: 0.0           # Optional local solar capacity added at each DC_* bus
+    battery_p_nom_mw: 0.0         # Optional local battery power capacity added at each DC_* bus
+    # backup_load_shedding_p_nom_mw: 0  # Optional local backup-gas proxy added as a load_shedding generator
+    parent_bus_solar_p_nom_mw: 0.0    # Optional solar capacity added on each configured parent bus
+    parent_bus_battery_p_nom_mw: 0.0  # Optional battery power capacity added on each configured parent bus
+    parent_bus_battery_max_hours: 4.0 # Parent-bus battery energy-to-power ratio
+    battery_max_hours: 4.0       # Battery energy-to-power ratio
+    battery_round_trip_efficiency: 0.90
+    battery_marginal_cost: 0.1
+    battery_standing_loss: 0.0
+    battery_cyclic_state_of_charge: false
+    battery_charge_from_onsite_sources_only: False  # Place local solar/backup and the DC battery behind a one-way onsite bus
+    flat_load_fraction_of_nameplate: 0.8   # Flat baseline DC load as a share of configured nameplate demand
+    max_load_fraction_of_nameplate: 1.0    # Hard upper bound on hourly DC load as a share of total configured nameplate demand; set null to disable
+    # backup_load_shedding_marginal_cost: null  # Optional local backup marginal cost; defaults to top-level voll
+    preferred_load_shedding_discount_per_mwh: 5.0  # Slightly lower VOLL on active DC parent buses so local curtailment / backup is preferred first
+    solar_marginal_cost: 0.0
+    bus_overrides: {}             # Optional per-bus demand and local-asset overrides keyed by parent bus name
+    visualization_offset_fraction: 0.005  # Fraction of network coordinate span used to offset DC buses for plotting
+    link_p_nom_mw: 10000.0        # One-way parent -> DC_* feeder capacity
+    flexible_shift_marginal_cost: 1e-3  # Marginal cost for shifting flexible demand in time (per MWh shifted)
+    flexible_energy_balance_period: "whole_solve_period"  # Options: "daily", "2_days", "weekly", "whole_solve_period"
+    flexible_recovery_max_fraction_of_flexible_demand: null  # Optional cap on hourly recovery MW as a multiple of flexible_demand_mw
+    flexible_recovery_activation_mode: null  # Optional mode to restrict flex recovery to low-demand hours from a reference network: "bottom_hours_fraction"
+    flexible_recovery_activation_reference_network: null  # Optional solved-network path used to build the system demand signal for flex recovery activation; defaults to the relief reference network when omitted
+    flexible_recovery_activation_bottom_hour_fraction: null  # Share of lowest-demand hours to activate when mode is "bottom_hours_fraction"
+    flexible_relief_activation_mode: null  # Optional mode to prescribe full flex relief in peak-demand hours from a reference network: "top_hours_fraction"
+    flexible_relief_activation_reference_network: null  # Optional solved-network path used to build the per-parent-bus net-load signal for flex relief activation
+    flexible_relief_activation_top_hour_fraction: null  # Share of highest-demand hours to activate when mode is "top_hours_fraction"
+
+# Reusable scenario-specific presets that can be referenced from scenarios.yaml via:
+# network_modifications:
+#   dc_load_buses:
+#     preset: aigz_low_growth
+presets:
+  dc_load_buses:
+    aigz_very_high_growth:
+      enabled: true
+      bus_overrides:
+        Melksham:
+          inflexible_demand_mw: 2600
+          flexible_demand_mw: 0
+        Strathaven:
+          inflexible_demand_mw: 2600
+          flexible_demand_mw: 0
+        Daines:
+          inflexible_demand_mw: 2600
+          flexible_demand_mw: 0
+        Thornton/Drax/Eggborough:
+          inflexible_demand_mw: 2600
+          flexible_demand_mw: 0
+        Stella West:
+          inflexible_demand_mw: 2600
+          flexible_demand_mw: 0
+        Sundon/East Claydon:
+          inflexible_demand_mw: 3000
+          flexible_demand_mw: 0
+        London:
+          inflexible_demand_mw: 4000
+          flexible_demand_mw: 0
+    aigz_high_growth:
+      enabled: true
+      bus_overrides:
+        Melksham:
+          inflexible_demand_mw: 1200
+          flexible_demand_mw: 0
+        Strathaven:
+          inflexible_demand_mw: 1200
+          flexible_demand_mw: 0
+        Daines:
+          inflexible_demand_mw: 1400
+          flexible_demand_mw: 0
+        Thornton/Drax/Eggborough:
+          inflexible_demand_mw: 1200
+          flexible_demand_mw: 0
+        Stella West:
+          inflexible_demand_mw: 1400
+          flexible_demand_mw: 0
+        Sundon/East Claydon:
+          inflexible_demand_mw: 1600
+          flexible_demand_mw: 0
+        London:
+          inflexible_demand_mw: 2000
+          flexible_demand_mw: 0
+    aigz_low_growth:
+      enabled: true
+      bus_overrides:
+        Melksham:
+          inflexible_demand_mw: 0
+          flexible_demand_mw: 0
+        Strathaven:
+          inflexible_demand_mw: 700
+          flexible_demand_mw: 0
+        Daines:
+          inflexible_demand_mw: 700
+          flexible_demand_mw: 0
+        Thornton/Drax/Eggborough:
+          inflexible_demand_mw: 500
+          flexible_demand_mw: 0
+        Stella West:
+          inflexible_demand_mw: 700
+          flexible_demand_mw: 0
+        Sundon/East Claydon:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 0
+        London:
+          inflexible_demand_mw: 800
+          flexible_demand_mw: 0
+    aigz_very_high_growth_flex:
+      enabled: true
+      bus_overrides:
+        Melksham:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 2000
+        Strathaven:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 2000
+        Daines:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 2000
+        Thornton/Drax/Eggborough:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 2000
+        Stella West:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 2000
+        Sundon/East Claydon:
+          inflexible_demand_mw: 3000
+          flexible_demand_mw: 0
+        London:
+          inflexible_demand_mw: 4000
+          flexible_demand_mw: 0
+    aigz_high_growth_flex:
+      enabled: true
+      flexible_recovery_max_fraction_of_flexible_demand: 1.0
+      flexible_recovery_activation_mode: "bottom_hours_fraction"
+      flexible_recovery_activation_reference_network: "resources/network/AIGZ_high_growth_2030_full_year_holistic_transition_solved.nc"
+      flexible_recovery_activation_bottom_hour_fraction: 0.20
+      flexible_relief_activation_mode: "top_hours_fraction"
+      flexible_relief_activation_reference_network: "resources/network/AIGZ_high_growth_2030_full_year_holistic_transition_solved.nc"
+      flexible_relief_activation_top_hour_fraction: 0.01
+      bus_overrides:
+        Melksham:
+          inflexible_demand_mw: 200
+          flexible_demand_mw: 1000
+        Strathaven:
+          inflexible_demand_mw: 200
+          flexible_demand_mw: 1000
+        Daines:
+          inflexible_demand_mw: 400
+          flexible_demand_mw: 1000
+        Thornton/Drax/Eggborough:
+          inflexible_demand_mw: 200
+          flexible_demand_mw: 1000
+        Stella West:
+          inflexible_demand_mw: 400
+          flexible_demand_mw: 1000
+        Sundon/East Claydon:
+          inflexible_demand_mw: 1600
+          flexible_demand_mw: 0
+        London:
+          inflexible_demand_mw: 2000
+          flexible_demand_mw: 0
+    aigz_low_growth_flex:
+      enabled: true
+      flexible_recovery_max_fraction_of_flexible_demand: 1.0
+      bus_overrides:
+        # Melksham:
+        #   inflexible_demand_mw: 0
+        #   flexible_demand_mw: 0
+        Strathaven:
+          inflexible_demand_mw: 200
+          flexible_demand_mw: 500
+        Daines:
+          inflexible_demand_mw: 200
+          flexible_demand_mw: 500
+        Thornton/Drax/Eggborough:
+          inflexible_demand_mw: 0
+          flexible_demand_mw: 500
+        Stella West:
+          inflexible_demand_mw: 200
+          flexible_demand_mw: 500
+        Sundon/East Claydon:
+          inflexible_demand_mw: 600
+          flexible_demand_mw: 0
+        London:
+          inflexible_demand_mw: 800
+          flexible_demand_mw: 0
+
+# ──────────────────────────────────────────────────────────────────────────────
+# TRANSMISSION CONSTRAINTS
+# ──────────────────────────────────────────────────────────────────────────────
+# For detailed networks (ETYS), actual line ratings may be too restrictive.
+# These settings allow relaxing transmission constraints for feasibility.
+transmission:
+  # Minimum line capacity in MVA (lines below this are set to this value)
+  min_line_s_nom: 0               # 0 = use actual ratings
+  # Minimum transformer capacity in MVA  
+  min_transformer_s_nom: 0        # 0 = use actual ratings
+  # Scaling factor for all line/transformer capacities (1.0 = no change)
+  capacity_scale: 1.0             # 1.0 = no scaling (use clustering instead)
+
+# ──────────────────────────────────────────────────────────────────────────────
+# ETYS NETWORK UPGRADES (ETYS network model only)
+# ──────────────────────────────────────────────────────────────────────────────
+# Applies planned network infrastructure upgrades from ETYS Appendix B 2023.
+# Includes circuit additions/removals, transformer changes, and new HVDC links.
+# Only applies when network_model: "ETYS"
+etys_upgrades:
+  enabled: true                  # Set false to not apply network upgrades
+  # Year through which to apply upgrades (null = use modelled_year)
+  # Example: If modelled_year is 2035, apply all upgrades through 2035
+  upgrade_year: null              # null, or specific year like 2030
+
+# ──────────────────────────────────────────────────────────────────────────────
+# MARGINAL COST DEFAULTS (for future scenarios, modelled_year > 2024)
+# ──────────────────────────────────────────────────────────────────────────────
+# Historical scenarios (≤2024) automatically use built-in historical lookup tables
+# Future scenarios (>2024) use these defaults unless overridden in scenarios.yaml
+# ──────────────────────────────────────────────────────────────────────────────
+
+marginal_costs:
+  # Carbon price (£/tonne CO2)
+  carbon_price: 85.0
+
+  # Fuel prices (£/MWh thermal, before efficiency adjustment)
+  fuel_prices:
+    gas: 35.0          # Natural gas (CCGT/OCGT)
+    coal: 30.0         # Coal
+    oil: 75.0          # Oil
+    biomass: 45.0      # Biomass/bioenergy
+    nuclear: 8.0       # Very low marginal operating cost
+    hydro: 5.0         # Very low marginal cost
+    wind: 0.5          # Minimal variable O&M
+    solar: 0.5         # Minimal variable O&M
+    battery: 0.1       # Wear and tear cost
+
+  # Historical data: Built-in lookup tables (2010-2024) used automatically
+  # for historical scenarios. Cannot be overridden to maintain accuracy.
+  use_historical_data: true
+
+  # FES dynamic prices: For future scenarios (>2024), use FES-extracted prices if available
+  # Falls back to defaults above if FES extraction not available
+  use_fes_prices: true
+
+# ──────────────────────────────────────────────────────────────────────────────
+# LOGGING
+# ──────────────────────────────────────────────────────────────────────────────
+
+logging:
+  level: "INFO"                     # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_to_file: true
+  log_directory: "logs"
