@@ -16,6 +16,8 @@ to the folder `resources/atlite`.
 
 All of the scenarios included in the modelling results are defined in `scenarios.yaml`. To obtain all of the results, you will need to uncomment and run all of the scenarios defined in `config.yaml`. To run a scenario, simply uncomment the desired scenario in `config.yaml` and run `snakemake -j 1`. 
 
+**Note:** You will need to run the `AIGZ_high_growth_2030_full_year_holistic_transition` scenario before running the flexibility scenarios, as output data from the `AIGZ_high_growth_2030_full_year_holistic_transition` scenario is used as input to the flexibility scenarios.
+
 It is possible to run multiple scenarios at once by uncommenting multiple scenarios in the `config.yaml`, however this may lead to out of memory (OOM) issues depending on available RAM. If this occurs, it is recommended to uncomment a single scenario and run simulations individually. 
 
 ## Analysing results
@@ -49,6 +51,3 @@ bus_overrides:
 - A new rule for pulling in FES demand data from the ED1 file is added, so that existing data centre load can be removed from the total projected load (although currently this is commented out in src)
 - Storage assets are aggregated up to the bus level when using the reduced network to reduce the number of constraints and variables, thus reducing solve time. 
 - The option to constrain gas usage to a percentage of total demand is added. 
-
-
-
