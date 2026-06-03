@@ -3,6 +3,7 @@ name: pypsa-gb
 channels:
 - conda-forge
 - bioconda
+- nodefaults
 dependencies:
 - python>=3.11
 - pip
@@ -66,7 +67,6 @@ dependencies:
 - seaborn
 - plotly
 - pydeck
-- graphviz
 
 # Utilities
 - tqdm

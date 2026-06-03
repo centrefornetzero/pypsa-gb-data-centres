@@ -20,7 +20,7 @@ run_scenarios:
 
 #### FES Scenarios ####
 # AIGZ scenarios to run (uncomment to include in run_scenarios above)
-#- AIGZ_baseline_2030_full_year_falling_behind
+- AIGZ_baseline_2030_full_year_falling_behind
 #- AIGZ_very_high_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained
 #- AIGZ_high_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained
 #- AIGZ_low_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained
@@ -29,11 +29,12 @@ run_scenarios:
 #- AIGZ_low_growth_2030_full_year_holistic_transition
 
 #### Flex scenarios ####
-#- AIGZ_high_growth_flex_2030_full_year_holistic_transition
+
+#- AIGZ_high_growth_flex_2030_full_year_holistic_transition_whole_period_net_demand
 #- AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition
 #- AIGZ_high_growth_onsite_gen_2030_full_year_holistic_transition_flex_net_demand
-# - AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition_flex_net_demand
-- AIGZ_high_growth_flex_2030_full_year_holistic_transition_whole_period_net_demand
+#- AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition_flex_net_demand
+#- AIGZ_high_growth_flex_2030_full_year_holistic_transition_whole_period_net_demand
 
 
   
