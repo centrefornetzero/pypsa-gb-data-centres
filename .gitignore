@@ -1,0 +1,28 @@
+# file types
+*.docx
+*.log
+
+resources/
+logs/
+
+# random folders
+.ipynb_checkpoints/
+__pycache__/
+.vscode/
+.claude/
+.snakemake/
+.pytest_cache/
+benchmarks/
+
+# large input files
+generators-p_max_pu.csv
+
+# misc files
+desktop.ini
+AGENTS.md
+
+# Data files
+data/demand/neso_*
+
+.venv*
+.DS_Store

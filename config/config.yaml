@@ -1,0 +1,42 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# PyPSA-GB Main Configuration
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# Configuration is split into focused files:
+#   config.yaml    - THIS FILE: What to run + global overrides
+#   defaults.yaml  - Default values inherited by all scenarios
+#   scenarios.yaml - Scenario definitions (only specify differences from defaults)
+#   clustering.yaml - Clustering method presets and aggregation strategies
+#
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ──────────────────────────────────────────────────────────────────────────────
+# SCENARIOS TO RUN
+# ──────────────────────────────────────────────────────────────────────────────
+# List scenario IDs from scenarios.yaml to execute
+# Multiple scenarios run in parallel based on Snakemake -j flag
+
+run_scenarios:
+
+#### FES Scenarios ####
+# AIGZ scenarios to run (uncomment to include in run_scenarios above)
+#- AIGZ_baseline_2030_full_year_falling_behind
+#- AIGZ_very_high_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained
+#- AIGZ_high_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained
+#- AIGZ_low_growth_2030_full_year_falling_behind_no_load_cap_gas_constrained
+#- AIGZ_baseline_2030_full_year_holistic_transition
+#- AIGZ_high_growth_2030_full_year_holistic_transition
+#- AIGZ_low_growth_2030_full_year_holistic_transition
+
+#### Flex scenarios ####
+#- AIGZ_high_growth_flex_2030_full_year_holistic_transition
+#- AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition
+#- AIGZ_high_growth_onsite_gen_2030_full_year_holistic_transition_flex_net_demand
+# - AIGZ_high_growth_distributed_gen_2030_full_year_holistic_transition_flex_net_demand
+- AIGZ_high_growth_flex_2030_full_year_holistic_transition_whole_period_net_demand
+
+
+  
+
+  
+ 
